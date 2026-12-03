@@ -1,8 +1,8 @@
 # Arm's Length: independent approval for agent-written code
 
-[![Watch the 2:25 film: Arm's Length on a live Jira site](docs/images/film-thumbnail.jpg)](https://youtu.be/kyG88uf6TCU)
+[![Watch the 2:49 film: Arm's Length on a live Jira site](docs/images/film-thumbnail.jpg)](https://youtu.be/moWQzyHS8Iw)
 
-**[Watch the film on YouTube (2:25)](https://youtu.be/kyG88uf6TCU)**
+**[Watch the film on YouTube (2:49)](https://youtu.be/moWQzyHS8Iw)**
 
 [![CI](https://github.com/Marc-Dvci/arms-length/actions/workflows/ci.yml/badge.svg)](https://github.com/Marc-Dvci/arms-length/actions/workflows/ci.yml) ![tests](https://img.shields.io/badge/tests-161%20passing-1f883d) ![case%20set](https://img.shields.io/badge/labelled%20chains-42%2F42-1f883d) ![held--out](https://img.shields.io/badge/held--out%20chains-16%2F16-1f883d) ![coverage](https://img.shields.io/badge/rule%20engine%20coverage-97%25%20lines-1f883d) ![licence](https://img.shields.io/badge/licence-MIT-blue) ![Forge](https://img.shields.io/badge/Atlassian-Forge-0052CC)
 
