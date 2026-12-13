@@ -4,6 +4,10 @@ app:
     name: nodejs24.x
     memoryMB: 256
     architecture: arm64
+  rovo:
+    tag: armslen
+    description: Check who may approve agent-written changes, read the evidence, test approval independence.
+    keywords: [four-eyes, change-approval, coding-agents]
   compatibility:
     jira:
       required: true

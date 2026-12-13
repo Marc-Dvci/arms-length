@@ -4,7 +4,7 @@
 
 **[Watch the film on YouTube (2:49)](https://youtu.be/moWQzyHS8Iw)**
 
-[![CI](https://github.com/Marc-Dvci/arms-length/actions/workflows/ci.yml/badge.svg)](https://github.com/Marc-Dvci/arms-length/actions/workflows/ci.yml) ![tests](https://img.shields.io/badge/tests-161%20passing-1f883d) ![case%20set](https://img.shields.io/badge/labelled%20chains-42%2F42-1f883d) ![held--out](https://img.shields.io/badge/held--out%20chains-16%2F16-1f883d) ![coverage](https://img.shields.io/badge/rule%20engine%20coverage-97%25%20lines-1f883d) ![licence](https://img.shields.io/badge/licence-MIT-blue) ![Forge](https://img.shields.io/badge/Atlassian-Forge-0052CC)
+[![CI](https://github.com/Marc-Dvci/arms-length/actions/workflows/ci.yml/badge.svg)](https://github.com/Marc-Dvci/arms-length/actions/workflows/ci.yml) ![tests](https://img.shields.io/badge/tests-164%20passing-1f883d) ![case%20set](https://img.shields.io/badge/labelled%20chains-42%2F42-1f883d) ![held--out](https://img.shields.io/badge/held--out%20chains-16%2F16-1f883d) ![coverage](https://img.shields.io/badge/rule%20engine%20coverage-97%25%20lines-1f883d) ![licence](https://img.shields.io/badge/licence-MIT-blue) ![Forge](https://img.shields.io/badge/Atlassian-Forge-0052CC)
 
 **Arm's Length finds the person behind every agent-written change and checks that someone else approved it, for
 the engineer approving a pull request and the auditor testing change controls at quarter end.**
@@ -23,9 +23,9 @@ I tested change-management controls in IT audits at a bank's technology practice
 
 | Criterion | Where to look |
 |---|---|
-| Technological implementation | [`manifest.yml`](https://github.com/Marc-Dvci/arms-length/blob/v1.0.0/manifest.yml) and [`bitbucket/manifest.yml`](https://github.com/Marc-Dvci/arms-length/blob/v1.0.0/bitbucket/manifest.yml) (modules across Jira, Bitbucket, Rovo and MCP, plus the Confluence and Teamwork Graph APIs), [`src/forge/`](https://github.com/Marc-Dvci/arms-length/blob/v1.0.0/src/forge), [`tests/forge.test.ts`](https://github.com/Marc-Dvci/arms-length/blob/v1.0.0/tests/forge.test.ts) |
-| Design | [The issue panel](https://github.com/Marc-Dvci/arms-length/blob/v1.0.0/src/frontend/panel.tsx), [the population test](https://github.com/Marc-Dvci/arms-length/blob/v1.0.0/src/frontend/population.tsx), [the settings](https://github.com/Marc-Dvci/arms-length/blob/v1.0.0/src/frontend/admin.tsx), [the judge path](#see-it-work) |
-| Potential impact | [The problem](#the-problem), [the rule table](https://github.com/Marc-Dvci/arms-length/blob/v1.0.0/src/core/rules.ts) with its regulatory references |
+| Technological implementation | [`manifest.yml`](https://github.com/Marc-Dvci/arms-length/blob/v1.0.2/manifest.yml) and [`bitbucket/manifest.yml`](https://github.com/Marc-Dvci/arms-length/blob/v1.0.2/bitbucket/manifest.yml) (modules across Jira, Bitbucket, Rovo and MCP, plus the Confluence and Teamwork Graph APIs), [`src/forge/`](https://github.com/Marc-Dvci/arms-length/blob/v1.0.2/src/forge), [`tests/forge.test.ts`](https://github.com/Marc-Dvci/arms-length/blob/v1.0.2/tests/forge.test.ts) |
+| Design | [The issue panel](https://github.com/Marc-Dvci/arms-length/blob/v1.0.2/src/frontend/panel.tsx), [the population test](https://github.com/Marc-Dvci/arms-length/blob/v1.0.2/src/frontend/population.tsx), [the settings](https://github.com/Marc-Dvci/arms-length/blob/v1.0.2/src/frontend/admin.tsx), [the judge path](#see-it-work) |
+| Potential impact | [The problem](#the-problem), [the rule table](https://github.com/Marc-Dvci/arms-length/blob/v1.0.2/src/core/rules.ts) with its regulatory references |
 | Innovation | [The MCP caller's identity is the evidence](#the-mcp-call-is-the-evidence) |
 | Presentation | [How it works](#how-it-works), [Evidence](#evidence) |
 
@@ -41,8 +41,8 @@ The judge path needs one Jira site and no Bitbucket account.
    seven people, three coding agents, pull requests and production deployments.
 3. Back on **Apps > Change independence test**, the demo quarter shows six FAIL rows and one CANNOT DETERMINE
    among 34 production deployments.
-4. Open the scene the settings page links to, "Check the IBAN country code against the beneficiary bank", and
-   open **Arm's Length** from the work item's apps button. Its only approval comes from Léa Martin, who
+4. Open the scene the settings page links to, "Check the IBAN country code against the beneficiary bank". The
+   **Arm's Length** panel is open on it, as on every demo work item. Its only approval comes from Léa Martin, who
    requested the change and assigned it to the Coding agent. The panel shows FAIL and names who cannot approve.
 5. Click **Merge and deploy**: the release pipeline check stops it. Click **Who should approve?**: Tom Becker,
    who reviewed 5 pull requests in `payments-core` in 90 days, is outside the chain. On a site with Rovo the button
@@ -158,7 +158,7 @@ places that work on every plan: the Jira validator and the Pipelines step.
 | The shell gate's signature verified by the app's verifier | Accepted; wrong secret refused | `npx vitest run tests/gate.test.ts` |
 | Pairing endpoint pasted into the Bitbucket app | Only Forge web trigger hosts accepted, over HTTPS, without credentials or ports | `npx vitest run tests/core.test.ts` |
 | Demo quarter population test | 34 deployments: 27 PASS, 6 FAIL, 1 CANNOT DETERMINE, evidence-set hash stable across builds | `npm run demo` |
-| Rule engine coverage (`src/core`), 161 tests in random order | 97.0 % of lines, 83.6 % of branches | `npm run coverage` |
+| Rule engine coverage (`src/core`), 164 tests in random order | 97.0 % of lines, 83.6 % of branches | `npm run coverage` |
 
 The confusion matrices are in [`eval/reports/confusion.md`](eval/reports/confusion.md).
 
@@ -166,16 +166,18 @@ The confusion matrices are in [`eval/reports/confusion.md`](eval/reports/confusi
 
 On a Jira and Confluence Standard developer site, signed in as a site admin outside the demo chains. Times are
 wall-clock in the browser. Rows dated 29 October 2026 ran on the production environment; the MCP rows ran on
-28 October 2026 on the development environment, whose tool names carry a `_development` suffix.
+28 October 2026 on the development environment, whose tool names carry a `_development` suffix. Rows dated
+13 December 2026 ran on a second site, with Rovo: the load on production, the agent on development.
 
 | Step | Result |
 |---|---|
-| Load demo bank (29 Oct) | 35 work items created, change chains stored, pull requests and deployments in Jira's development panel, 21.8 s |
+| Load demo bank (13 Dec) | 35 work items created with the panel open on each, change chains stored, pull requests and deployments in Jira's development panel, 17.1 s |
 | Population test, demo quarter (29 Oct) | 34 production deployments: 27 PASS, 6 FAIL, 1 CANNOT DETERMINE, 4.2 s |
 | JQL `armsLengthVerdict = FAIL` (29 Oct) | 7 work items: the 6 failures of the quarter and the open scene |
 | **Merge and deploy** on the scene (29 Oct) | Stopped in 0.8 s: "needs an approval from someone other than Léa Martin" |
 | Transition to Ready for release, validator (29 Oct) | Refused in 2.4 s with the same reason |
 | **Who should approve?** on the scene (29 Oct) | Tom Becker (5 reviewed pull requests in `payments-core`), then Priya Raman (3), 0.9 s |
+| "Who should approve this work item, and why can the others not?", asked in Rovo on the scene (13 Dec) | The agent names Tom Becker (5 reviews) and Priya Raman (3), and explains that Léa Martin requested the change and directed the coding agent, 19.6 s |
 | **Approve as me**, then **Merge and deploy** (29 Oct) | Verdict PASS, pull request merged, `prod-482` deployed, 1.3 s |
 | Raise exceptions as work items (29 Oct) | 7 work items, 8.5 s |
 | Publish workpaper (29 Oct) | Confluence page in the signed-in user's name, full width, 2.9 s |
@@ -219,7 +221,7 @@ No credentials:
 
 ```
 npm ci
-npm test          # 161 tests, in random order
+npm test          # 164 tests, in random order
 npm run coverage  # rule engine coverage: 97.0 % of lines
 npm run eval      # case-set scores
 npm run demo      # the PAY-482 scene and the quarter's population test

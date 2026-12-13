@@ -82,30 +82,37 @@ export async function createIssue(fields: Record<string, unknown>, asUser = fals
 }
 
 /**
- * Creates work items in one call (Jira accepts up to 50). Items Jira rejects are retried with only
- * project, type and summary, for projects whose create screen lacks labels or description.
+ * Creates work items through Jira's bulk call, 20 a call and the calls in parallel: Jira takes about 0.4 s an item, and
+ * a resolver has 25 s. Items Jira rejects are retried with only project, type and summary, for projects whose create
+ * screen lacks labels or description. The properties go on every item; a call Jira refuses is sent once more without them.
  */
-export async function createIssues(items: Record<string, unknown>[]): Promise<string[]> {
-  const keys: string[] = [];
-  for (let i = 0; i < items.length; i += 50) {
-    const batch = items.slice(i, i + 50);
-    const res = await api.asApp().requestJira(route`/rest/api/3/issue/bulk`, {
+export async function createIssues(items: Record<string, unknown>[], properties: { key: string; value: unknown }[] = []): Promise<string[]> {
+  const batches: Record<string, unknown>[][] = [];
+  for (let i = 0; i < items.length; i += 20) batches.push(items.slice(i, i + 20));
+  return (await Promise.all(batches.map((batch) => createBatch(batch, properties)))).flat();
+}
+
+async function createBatch(batch: Record<string, unknown>[], properties: { key: string; value: unknown }[]): Promise<string[]> {
+  const send = (extra: { properties?: typeof properties }) =>
+    api.asApp().requestJira(route`/rest/api/3/issue/bulk`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ issueUpdates: batch.map((fields) => ({ fields })) }),
+      body: JSON.stringify({ issueUpdates: batch.map((fields) => ({ fields, ...extra })) }),
     });
-    const body = (await res.json()) as { issues?: { key: string }[]; errors?: { failedElementNumber: number }[] };
-    const failed = new Set((body.errors ?? []).map((e) => e.failedElementNumber));
-    const created = [...(body.issues ?? [])];
-    for (let j = 0; j < batch.length; j++) {
-      if (!failed.has(j) && res.ok) {
-        keys.push(created.shift()!.key);
-        continue;
-      }
-      if (!failed.has(j)) created.shift();
-      const { project, issuetype, summary } = batch[j] as { project: unknown; issuetype: unknown; summary: unknown };
-      keys.push((await createIssue({ project, issuetype, summary })).key);
+  let res = await send(properties.length ? { properties } : {});
+  if (res.status === 400 && properties.length) res = await send({});
+  const body = (await res.json()) as { issues?: { key: string }[]; errors?: { failedElementNumber: number }[] };
+  const failed = new Set((body.errors ?? []).map((e) => e.failedElementNumber));
+  const created = [...(body.issues ?? [])];
+  const keys: string[] = [];
+  for (let j = 0; j < batch.length; j++) {
+    if (!failed.has(j) && res.ok) {
+      keys.push(created.shift()!.key);
+      continue;
     }
+    if (!failed.has(j)) created.shift();
+    const { project, issuetype, summary } = batch[j] as { project: unknown; issuetype: unknown; summary: unknown };
+    keys.push((await createIssue({ project, issuetype, summary })).key);
   }
   return keys;
 }

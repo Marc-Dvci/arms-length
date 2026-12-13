@@ -15,7 +15,8 @@ vi.mock('@forge/api', () => {
     requestConfluence: (p: string, init?: RequestInit) => fakeRequestConfluence(p, init),
     requestTeamworkGraph: async () => ({ ok: false, status: 403, json: async () => ({}) }),
   });
-  return { default: { asApp, asUser }, route: fakeRoute, webTrigger: { getUrl: async () => 'https://abc.hello.atlassian-dev.net/x1/t' } };
+  const getAppContext = () => ({ appAri: { appId: 'app-1' }, environmentAri: { environmentId: 'env-1' } });
+  return { default: { asApp, asUser }, getAppContext, route: fakeRoute, webTrigger: { getUrl: async () => 'https://abc.hello.atlassian-dev.net/x1/t' } };
 });
 
 import { assessIssue } from '../src/forge/chain';
@@ -137,6 +138,37 @@ describe('demo bank on a site', () => {
     site.rejectLabels = true;
     const index = await loadDemoBank('PAY', JUDGE);
     expect(Object.values(index.keys).every((k) => /^OPS-\d+$/.test(k))).toBe(true);
+  });
+
+  it('creates every demo work item with the panel already open', async () => {
+    await loadDemoBank('PAY', JUDGE);
+    expect(site.created).toHaveLength(35);
+    for (const { properties } of site.created)
+      expect(properties).toEqual([
+        {
+          key: 'ari:cloud:ecosystem::extension/app-1/env-1/static/arms-length-panel',
+          value: [{ added: expect.any(Number), id: expect.stringMatching(/^[0-9a-f]{8}$/), collapsed: false }],
+        },
+      ]);
+  });
+
+  it('loads the same demo when Jira refuses the panel property', async () => {
+    site.rejectProperties = true;
+    const index = await loadDemoBank('PAY', JUDGE);
+    expect(Object.keys(index.keys)).toHaveLength(35);
+    expect(site.created).toHaveLength(35);
+    expect(site.created.every((c) => c.fields.labels && !c.properties)).toBe(true);
+  });
+
+  it('goes on with the work items it made when the first load ran out of time', async () => {
+    const first = await loadDemoBank('PAY', JUDGE);
+    memory.store.delete('demo-index');
+    const second = await loadDemoBank('PAY', JUDGE);
+    expect(second.keys).toEqual(first.keys);
+    expect(site.created).toHaveLength(35);
+    await removeDemoBank();
+    await loadDemoBank('PAY', JUDGE);
+    expect(site.created).toHaveLength(70);
   });
 
   it('loads once and removes its data', async () => {

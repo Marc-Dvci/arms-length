@@ -69,12 +69,13 @@ export interface FakeSite {
   users: Record<string, JiraUserRef>;
   properties: Record<string, unknown>;
   comments: Record<string, unknown[]>;
-  created: { fields: Record<string, unknown> }[];
+  created: { fields: Record<string, unknown>; properties?: { key: string; value: unknown }[] }[];
   devops: unknown[];
   confluence: { method: string; path: string; body?: { key?: string; value?: string; spaceId?: string; title?: string } }[];
   confluenceTitles: Set<string>;
   failChangelog: Set<string>;
   rejectLabels: boolean;
+  rejectProperties: boolean;
   createStatus?: number;
   denied: Set<string>;
   permissions: Record<string, boolean>;
@@ -92,6 +93,7 @@ export const site: FakeSite = {
   confluenceTitles: new Set(),
   failChangelog: new Set(),
   rejectLabels: false,
+  rejectProperties: false,
   denied: new Set(),
   permissions: {},
 };
@@ -112,6 +114,7 @@ export function resetSite() {
     confluenceTitles: new Set(),
     failChangelog: new Set(),
     rejectLabels: false,
+    rejectProperties: false,
     createStatus: undefined,
     denied: new Set(),
     permissions: {},
@@ -163,12 +166,13 @@ export async function fakeRequestJira(path: string, init?: RequestInit): Promise
     return ok({ id: String(site.comments[key].length) }, 201);
   }
   if (p === '/rest/api/3/issue/bulk' && method === 'POST') {
-    const body = JSON.parse(String(init?.body)) as { issueUpdates: { fields: Record<string, unknown> }[] };
+    const body = JSON.parse(String(init?.body)) as { issueUpdates: FakeSite['created'] };
+    if (site.rejectProperties && body.issueUpdates.some((u) => u.properties)) return ok({ issues: [], errors: [{ status: 400 }] }, 400);
     const issues: { key: string }[] = [];
     const errors: { failedElementNumber: number }[] = [];
     body.issueUpdates.forEach((u, i) => {
       if (site.rejectLabels && u.fields.labels) return errors.push({ failedElementNumber: i });
-      site.created.push({ fields: u.fields });
+      site.created.push(u);
       const createdKey = `PAY-${site.created.length}`;
       issues.push({ key: createdKey });
       site.issues[createdKey] = { id: String(1000 + site.created.length), key: createdKey, fields: { created: '2026-10-28T08:00:00Z', ...u.fields } };
