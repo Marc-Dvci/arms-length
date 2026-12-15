@@ -1,0 +1,203 @@
+{
+ "declare_agent_work": {
+  "recorded": {
+   "workItem": "PAYCORE-1",
+   "principalAccountId": "712020:0a77c5e2-8d1c-459e-8633-cb1bc7c76351",
+   "branch": "PAYCORE-1-iban-country-check",
+   "at": "2026-12-14T22:14:57.460Z"
+  },
+  "note": "The principal is the account that made this call. Its approval will not count for agent-written commits on this work item.",
+  "mustNotApprove": [],
+  "suggestedReviewers": []
+ },
+ "after_requester_approval": {
+  "workItem": "PAYCORE-1",
+  "verdict": "FAIL",
+  "rule": {
+   "id": "AL-1",
+   "title": "Independent approval",
+   "statement": "Each pull request needs an approval from a person who did not request the change, write it, or direct an agent that wrote it.",
+   "references": [
+    {
+     "source": "Commission Delegated Regulation (EU) 2024/1774 (DORA RTS on ICT risk management)",
+     "clause": "Article 17, ICT change management",
+     "quote": "mechanisms to ensure the independence of the functions that approve changes"
+    },
+    {
+     "source": "PCI DSS v4.0.1",
+     "clause": "Requirement 6.2.3.1",
+     "quote": "Reviewed by individuals other than the originating code author"
+    }
+   ]
+  },
+  "flags": [],
+  "headline": "PAYCORE-1 fails AL-1: independent approval.",
+  "explanation": [
+   "marc-dvci/payments-core#2 needs an approval from someone other than Marc Donovici (requested the change and directed coder-bot)."
+  ],
+  "pullRequests": [
+   {
+    "id": "marc-dvci/payments-core#2",
+    "state": "OPEN",
+    "verdict": "FAIL",
+    "rule": "AL-1",
+    "independentApprovers": [],
+    "ignoredApprovals": [
+     {
+      "name": "Marc Donovici",
+      "reason": "conflicted"
+     }
+    ]
+   }
+  ],
+  "productionDeployments": [],
+  "evidenceHash": "95d41f8e744acc84547ec0807a8cdb2e0735411ee329edf76ed1d0a5d1846a31",
+  "rulesVersion": "2026.10.1",
+  "source": "live"
+ },
+ "after_outside_approval": {
+  "workItem": "PAYCORE-1",
+  "verdict": "PASS",
+  "flags": [],
+  "headline": "PAYCORE-1 has independent approval on every pull request.",
+  "explanation": [
+   "marc-dvci/payments-core#2: independent approval by Tom Becker."
+  ],
+  "pullRequests": [
+   {
+    "id": "marc-dvci/payments-core#2",
+    "state": "OPEN",
+    "verdict": "PASS",
+    "independentApprovers": [
+     "Tom Becker"
+    ],
+    "ignoredApprovals": [
+     {
+      "name": "Marc Donovici",
+      "reason": "conflicted"
+     }
+    ]
+   }
+  ],
+  "productionDeployments": [],
+  "evidenceHash": "07dfb6272074b5fbd2e7f958be63effae7305e7f4a4f4aa6a585a12852f5ee44",
+  "rulesVersion": "2026.10.1",
+  "source": "live"
+ },
+ "after_new_commit": {
+  "workItem": "PAYCORE-1",
+  "verdict": "FAIL",
+  "rule": {
+   "id": "AL-2",
+   "title": "Approval covers the final commit",
+   "statement": "An approval counts only for the commit it was given on. Commits pushed after it need a new approval.",
+   "references": [
+    {
+     "source": "PCI DSS v4.0.1",
+     "clause": "Requirement 6.2.3.1",
+     "quote": "Reviewed and approved by management prior to release"
+    },
+    {
+     "source": "PCI DSS v4.0.1",
+     "clause": "Requirement 6.5.4",
+     "quote": "only reviewed and approved changes are deployed"
+    }
+   ]
+  },
+  "flags": [],
+  "headline": "PAYCORE-1 fails AL-2: approval covers the final commit.",
+  "explanation": [
+   "marc-dvci/payments-core#2: Tom Becker approved an earlier commit. The final commit 79a599d397085c25cdf82d5f0d626b7515a30144 needs a new approval."
+  ],
+  "pullRequests": [
+   {
+    "id": "marc-dvci/payments-core#2",
+    "state": "OPEN",
+    "verdict": "FAIL",
+    "rule": "AL-2",
+    "independentApprovers": [],
+    "ignoredApprovals": [
+     {
+      "name": "Marc Donovici",
+      "reason": "conflicted"
+     },
+     {
+      "name": "Tom Becker",
+      "reason": "stale"
+     }
+    ]
+   }
+  ],
+  "productionDeployments": [],
+  "evidenceHash": "7bd531f36e66565a9756299a370d4435efbc9ca3aaa874d43ac51667f934d41f",
+  "rulesVersion": "2026.10.1",
+  "source": "live"
+ },
+ "after_new_approval": {
+  "workItem": "PAYCORE-1",
+  "verdict": "PASS",
+  "flags": [],
+  "headline": "PAYCORE-1 has independent approval on every pull request.",
+  "explanation": [
+   "marc-dvci/payments-core#2: independent approval by Tom Becker."
+  ],
+  "pullRequests": [
+   {
+    "id": "marc-dvci/payments-core#2",
+    "state": "OPEN",
+    "verdict": "PASS",
+    "independentApprovers": [
+     "Tom Becker"
+    ],
+    "ignoredApprovals": [
+     {
+      "name": "Marc Donovici",
+      "reason": "conflicted"
+     }
+    ]
+   }
+  ],
+  "productionDeployments": [],
+  "evidenceHash": "d09a3c062e2d5b8dc0126c095b92596c16c5db8fddc83cb243e01ad95d360513",
+  "rulesVersion": "2026.10.1",
+  "source": "live"
+ },
+ "after_deployment": {
+  "workItem": "PAYCORE-1",
+  "verdict": "PASS",
+  "flags": [],
+  "headline": "PAYCORE-1 has independent approval on every pull request.",
+  "explanation": [
+   "marc-dvci/payments-core#2: independent approval by Tom Becker."
+  ],
+  "pullRequests": [
+   {
+    "id": "marc-dvci/payments-core#2",
+    "state": "MERGED",
+    "verdict": "PASS",
+    "independentApprovers": [
+     "Tom Becker"
+    ],
+    "ignoredApprovals": [
+     {
+      "name": "Marc Donovici",
+      "reason": "conflicted"
+     }
+    ]
+   }
+  ],
+  "productionDeployments": [
+   {
+    "id": "marc-dvci/payments-core-4",
+    "env": "production",
+    "at": "2026-12-14T22:28:12.505Z",
+    "commit": "3e5c64a356ceeba985a08e0bc37d7d0883bad301",
+    "pr": "marc-dvci/payments-core#2",
+    "verdict": "PASS"
+   }
+  ],
+  "evidenceHash": "4b18955b27cc35d37a26a75fe6ae46062d70bebcfd8473a2d04a15c2b6c19277",
+  "rulesVersion": "2026.10.1",
+  "source": "live"
+ }
+}

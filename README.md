@@ -4,7 +4,7 @@
 
 **[Watch the film on YouTube (2:49)](https://youtu.be/moWQzyHS8Iw)**
 
-[![CI](https://github.com/Marc-Dvci/arms-length/actions/workflows/ci.yml/badge.svg)](https://github.com/Marc-Dvci/arms-length/actions/workflows/ci.yml) ![tests](https://img.shields.io/badge/tests-164%20passing-1f883d) ![case%20set](https://img.shields.io/badge/labelled%20chains-42%2F42-1f883d) ![held--out](https://img.shields.io/badge/held--out%20chains-16%2F16-1f883d) ![coverage](https://img.shields.io/badge/rule%20engine%20coverage-97%25%20lines-1f883d) ![licence](https://img.shields.io/badge/licence-MIT-blue) ![Forge](https://img.shields.io/badge/Atlassian-Forge-0052CC)
+[![CI](https://github.com/Marc-Dvci/arms-length/actions/workflows/ci.yml/badge.svg)](https://github.com/Marc-Dvci/arms-length/actions/workflows/ci.yml) ![tests](https://img.shields.io/badge/tests-168%20passing-1f883d) ![case%20set](https://img.shields.io/badge/labelled%20chains-42%2F42-1f883d) ![held--out](https://img.shields.io/badge/held--out%20chains-16%2F16-1f883d) ![coverage](https://img.shields.io/badge/rule%20engine%20coverage-97%25%20lines-1f883d) ![licence](https://img.shields.io/badge/licence-MIT-blue) ![Forge](https://img.shields.io/badge/Atlassian-Forge-0052CC)
 
 **Arm's Length finds the person behind every agent-written change and checks that someone else approved it, for
 the engineer approving a pull request and the auditor testing change controls at quarter end.**
@@ -23,10 +23,10 @@ I tested change-management controls in IT audits at a bank's technology practice
 
 | Criterion | Where to look |
 |---|---|
-| Technological implementation | [`manifest.yml`](https://github.com/Marc-Dvci/arms-length/blob/v1.0.2/manifest.yml) and [`bitbucket/manifest.yml`](https://github.com/Marc-Dvci/arms-length/blob/v1.0.2/bitbucket/manifest.yml) (modules across Jira, Bitbucket, Rovo and MCP, plus the Confluence and Teamwork Graph APIs), [`src/forge/`](https://github.com/Marc-Dvci/arms-length/blob/v1.0.2/src/forge), [`tests/forge.test.ts`](https://github.com/Marc-Dvci/arms-length/blob/v1.0.2/tests/forge.test.ts) |
-| Design | [The issue panel](https://github.com/Marc-Dvci/arms-length/blob/v1.0.2/src/frontend/panel.tsx), [the population test](https://github.com/Marc-Dvci/arms-length/blob/v1.0.2/src/frontend/population.tsx), [the settings](https://github.com/Marc-Dvci/arms-length/blob/v1.0.2/src/frontend/admin.tsx), [the judge path](#see-it-work) |
-| Potential impact | [The problem](#the-problem), [the rule table](https://github.com/Marc-Dvci/arms-length/blob/v1.0.2/src/core/rules.ts) with its regulatory references |
-| Innovation | [The MCP caller's identity is the evidence](#the-mcp-call-is-the-evidence) |
+| Technological implementation | [`manifest.yml`](https://github.com/Marc-Dvci/arms-length/blob/v1.0.3/manifest.yml) and [`bitbucket/manifest.yml`](https://github.com/Marc-Dvci/arms-length/blob/v1.0.3/bitbucket/manifest.yml) (modules across Jira, Bitbucket, Rovo and MCP, plus the Confluence and Teamwork Graph APIs), [`src/forge/`](https://github.com/Marc-Dvci/arms-length/blob/v1.0.3/src/forge), [`tests/forge.test.ts`](https://github.com/Marc-Dvci/arms-length/blob/v1.0.3/tests/forge.test.ts) |
+| Design | [The issue panel](https://github.com/Marc-Dvci/arms-length/blob/v1.0.3/src/frontend/panel.tsx), [the population test](https://github.com/Marc-Dvci/arms-length/blob/v1.0.3/src/frontend/population.tsx), [the settings](https://github.com/Marc-Dvci/arms-length/blob/v1.0.3/src/frontend/admin.tsx), [the judge path](#see-it-work) |
+| Potential impact | [The problem](#the-problem), [the rule table](https://github.com/Marc-Dvci/arms-length/blob/v1.0.3/src/core/rules.ts) with its regulatory references |
+| Innovation | [The MCP caller's identity is the evidence](#the-mcp-call-is-the-evidence), and [one pull request, end to end, in production](docs/live-run.md): declared over MCP, the requester's approval refused, a stale approval refused, the deployment gated in Pipelines |
 | Presentation | [How it works](#how-it-works), [Evidence](#evidence) |
 
 ## See it work
@@ -158,19 +158,32 @@ places that work on every plan: the Jira validator and the Pipelines step.
 | The shell gate's signature verified by the app's verifier | Accepted; wrong secret refused | `npx vitest run tests/gate.test.ts` |
 | Pairing endpoint pasted into the Bitbucket app | Only Forge web trigger hosts accepted, over HTTPS, without credentials or ports | `npx vitest run tests/core.test.ts` |
 | Demo quarter population test | 34 deployments: 27 PASS, 6 FAIL, 1 CANNOT DETERMINE, evidence-set hash stable across builds | `npm run demo` |
-| Rule engine coverage (`src/core`), 164 tests in random order | 97.0 % of lines, 83.6 % of branches | `npm run coverage` |
+| Rule engine coverage (`src/core`), 168 tests in random order | 97.0 % of lines, 83.6 % of branches | `npm run coverage` |
 
 The confusion matrices are in [`eval/reports/confusion.md`](eval/reports/confusion.md).
 
 ### Run live
 
+**One pull request, end to end, in production (14 December 2026).** The coding agent's client declared the work
+over the Atlassian MCP server. The requester's approval did not count, and an outside approval did. A commit
+pushed after that approval turned the verdict back to FAIL until the final commit was approved again. After the
+merge, Bitbucket Pipelines deployed it through the gate. A commit pushed straight to `main` was stopped by the
+same gate. The pull request, the pipelines and every verdict are in [docs/live-run.md](docs/live-run.md).
+
+![Pull request #2 merged with an outside approval, and Arm's Length's PASS card](docs/images/live-pr-merged.png)
+
 On a Jira and Confluence Standard developer site, signed in as a site admin outside the demo chains. Times are
-wall-clock in the browser. Rows dated 29 October 2026 ran on the production environment; the MCP rows ran on
-28 October 2026 on the development environment, whose tool names carry a `_development` suffix. Rows dated
-13 December 2026 ran on a second site, with Rovo: the load on production, the agent on development.
+wall-clock in the browser. Rows dated 29 October 2026 ran on the production environment; the MCP rows dated
+28 October 2026 ran on the development environment, whose tool names carry a `_development` suffix. Rows dated
+13 December 2026 ran on a second site, with Rovo: the load on production, the agent on development. Rows dated
+14 December 2026 ran on that second site in production, with the Bitbucket workspace paired to it and Pipelines on.
 
 | Step | Result |
 |---|---|
+| `declare-agent-work` over MCP on production (14 Dec) | The signed-in developer recorded as principal of PAYCORE-1, 5.3 s; `initialize` 130 ms, `tools/list` 357 to 510 ms |
+| The coding agent's pull request, approved by its principal, then by an outsider, then a new commit (14 Dec) | FAIL under AL-1, PASS, then FAIL under AL-2 until the final commit was approved again |
+| Pipelines release step after the merge (14 Dec) | Gate PASS, merge commit deployed, deployment recorded on the work item, 7 s |
+| A commit pushed to `main` without a pull request (14 Dec) | Tests pass; the gate stops the deployment under AL-7 |
 | Load demo bank (13 Dec) | 35 work items created with the panel open on each, change chains stored, pull requests and deployments in Jira's development panel, 17.1 s |
 | Population test, demo quarter (29 Oct) | 34 production deployments: 27 PASS, 6 FAIL, 1 CANNOT DETERMINE, 4.2 s |
 | JQL `armsLengthVerdict = FAIL` (29 Oct) | 7 work items: the 6 failures of the quarter and the open scene |
@@ -213,6 +226,7 @@ repository.
 | A Bitbucket app user (an access-token bot) counts as an agent | [`src/forge/chain.ts`](src/forge/chain.ts) `person` | `tests/forge.test.ts` "counts a Bitbucket app user" |
 | Storage keys survive Bitbucket's braced UUIDs and unmapped commit authors | [`src/adapters/bitbucket.ts`](src/adapters/bitbucket.ts) `verdictKey`, [`src/forge/chain.ts`](src/forge/chain.ts) | `tests/forge.test.ts` "stores Bitbucket verdicts under keys Forge storage accepts", "accepts commit authors Bitbucket could not map" |
 | The scene can be played again | [`src/forge/demo.ts`](src/forge/demo.ts) `resetDemoScene` | `tests/demo-flow.test.ts` "resets the scene after it shipped" |
+| The release gate matches a merge commit by its full hash | [`bitbucket/src/pullrequest.ts`](bitbucket/src/pullrequest.ts) `readPullRequest` | `tests/bitbucket-merge-commit.test.ts` "records the full merge commit" |
 | Reviewer suggestions exclude everyone in the chain | [`src/core/reviewers.ts`](src/core/reviewers.ts), [`src/forge/services.ts`](src/forge/services.ts) `whoMustApprove` | `tests/demo-flow.test.ts` "loads 35 work items, then the judge approves and ships the scene" |
 
 ## Quickstart
@@ -221,7 +235,7 @@ No credentials:
 
 ```
 npm ci
-npm test          # 164 tests, in random order
+npm test          # 168 tests, in random order
 npm run coverage  # rule engine coverage: 97.0 % of lines
 npm run eval      # case-set scores
 npm run demo      # the PAY-482 scene and the quarter's population test

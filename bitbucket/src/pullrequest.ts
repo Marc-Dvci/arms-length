@@ -41,6 +41,22 @@ export async function readPullRequest(workspace: string, repository: string, id:
     pages<BbActivity>(`/2.0/repositories/${encodeURIComponent(workspace)}/${encodeURIComponent(repository)}/pullrequests/${id}/activity?pagelen=50`),
     pages<BbCommit>(`/2.0/repositories/${encodeURIComponent(workspace)}/${encodeURIComponent(repository)}/pullrequests/${id}/commits?pagelen=50`),
   ]);
+  // Bitbucket names a pull request's merge commit by a 12-character prefix. The release gate receives the full
+  // hash from Pipelines, so the full one is read from the commit itself; without it the record stays incomplete.
+  let mergeResolved = true;
+  if (pr.merge_commit?.hash && !/^[0-9a-f]{40}$/i.test(pr.merge_commit.hash)) {
+    mergeResolved = false;
+    const c = await api
+      .asApp()
+      .requestBitbucket(route`/2.0/repositories/${workspace}/${repository}/commit/${pr.merge_commit.hash}`);
+    if (c.ok) {
+      const full = ((await c.json()) as { hash?: string }).hash;
+      if (full && /^[0-9a-f]{40}$/i.test(full) && full.toLowerCase().startsWith(pr.merge_commit.hash.toLowerCase())) {
+        pr.merge_commit = { ...pr.merge_commit, hash: full };
+        mergeResolved = true;
+      }
+    }
+  }
   const slug = pr.destination?.repository?.full_name?.split('/').at(-1) ?? pr.destination?.repository?.name ?? repository;
   const repositoryFullName = pr.destination?.repository?.full_name?.toLowerCase();
   if (!repositoryFullName || !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repositoryFullName))
@@ -52,7 +68,7 @@ export async function readPullRequest(workspace: string, repository: string, id:
     repositoryFullName,
     observedAt,
     sourceUpdatedAt: pr.updated_on ?? pr.created_on,
-    complete: snapshot.complete && activity.complete && commits.complete,
+    complete: snapshot.complete && activity.complete && commits.complete && mergeResolved,
   };
 }
 
