@@ -1,0 +1,720 @@
+{
+ "date": "2026-12-20",
+ "target": "marc-dvci/payments-core, production environment",
+ "app": "Arm's Length Jira app 2.8.0, Bitbucket app 4.1.0, production",
+ "plan": "expected results written before the run",
+ "cases": [
+  {
+   "case": 1,
+   "pipeline": 8,
+   "commit": "2e9b70d32ee9377663598ce0516e58939d516b63",
+   "result": "FAILED",
+   "gate": "Arm's Length FAIL: this release also carries commit a0ae5dc, which reached the branch without a merged pull request (AL-7). Revert it through a pull request.",
+   "steps": [
+    {
+     "at": "2026-12-20T12:30:54Z",
+     "action": "jira work item",
+     "key": "PAYCORE-2"
+    },
+    {
+     "at": "2026-12-20T12:31:00Z",
+     "action": "MCP declare-agent-work",
+     "key": "PAYCORE-2",
+     "branch": "PAYCORE-2-release-gate-history"
+    },
+    {
+     "at": "2026-12-20T12:31:0xZ",
+     "action": "branch"
+    },
+    {
+     "at": "2026-12-20T12:31:10Z",
+     "action": "commit by coder-bot",
+     "branch": "PAYCORE-2-release-gate-history",
+     "commit": "9f281947526af81a6de58f91fd68d2602cf98353",
+     "message": "PAYCORE-2 The release gate sends the history since the last release"
+    },
+    {
+     "at": "2026-12-20T12:31:11Z",
+     "action": "pull request opened by coder-bot",
+     "pr": 3
+    },
+    {
+     "at": "2026-12-20T12:31:12Z",
+     "action": "API approval refused (HTTP 400); approvals made in the pull request page from here on"
+    },
+    {
+     "at": "2026-12-20T12:32:24Z",
+     "action": "approved",
+     "pr": 3,
+     "by": "Tom Becker",
+     "head": "9f281947526a",
+     "approvals": [
+      "Tom Becker"
+     ]
+    },
+    {
+     "at": "2026-12-20T12:32:59Z",
+     "action": "merged by Marc Donovici",
+     "pr": 3,
+     "merge_commit": "2e9b70d32ee9377663598ce0516e58939d516b63"
+    }
+   ]
+  },
+  {
+   "case": 2,
+   "pipeline": 10,
+   "commit": "ab7585dbd3e373a7ad53ba23766c9d358ef1f919",
+   "result": "SUCCESSFUL",
+   "gate": "Arm's Length PASS: PAYCORE-3, PAYCORE-2 independently approved; release allowed. Reverted in this release: commit a0ae5dc, commit 229d631.",
+   "steps": [
+    {
+     "at": "2026-12-20T12:34:16Z",
+     "action": "jira work item",
+     "key": "PAYCORE-3"
+    },
+    {
+     "at": "2026-12-20T12:34:20Z",
+     "action": "MCP declare-agent-work",
+     "key": "PAYCORE-3",
+     "branch": "PAYCORE-3-revert-direct-pushes"
+    },
+    {
+     "at": "2026-12-20T12:34:22Z",
+     "action": "branch"
+    },
+    {
+     "at": "2026-12-20T12:34:24Z",
+     "action": "commit by coder-bot",
+     "branch": "PAYCORE-3-revert-direct-pushes",
+     "commit": "6d9ce52f968b13f28c1fce1ba6542173ed12220b",
+     "message": "Revert \"Restore the country check\""
+    },
+    {
+     "at": "2026-12-20T12:34:27Z",
+     "action": "commit by coder-bot",
+     "branch": "PAYCORE-3-revert-direct-pushes",
+     "commit": "ac687151d32183864d59162b636b3703287f2a18",
+     "message": "Revert \"Skip the country check for now\""
+    },
+    {
+     "at": "2026-12-20T12:34:27Z",
+     "action": "pull request opened by coder-bot",
+     "pr": 4
+    },
+    {
+     "at": "2026-12-20T12:35:11Z",
+     "action": "approved",
+     "pr": 4,
+     "by": "Tom Becker",
+     "head": "ac687151d321",
+     "approvals": [
+      "Tom Becker"
+     ]
+    },
+    {
+     "at": "2026-12-20T12:35:44Z",
+     "action": "merged by Marc Donovici",
+     "pr": 4,
+     "merge_commit": "ab7585dbd3e373a7ad53ba23766c9d358ef1f919"
+    }
+   ]
+  },
+  {
+   "case": 3,
+   "pipeline": 11,
+   "commit": "ab7585dbd3e373a7ad53ba23766c9d358ef1f919",
+   "result": "SUCCESSFUL",
+   "gate": "Arm's Length PASS: PAYCORE-3 independently approved; release allowed.",
+   "steps": [
+    {
+     "at": "2026-12-20T12:37:01Z",
+     "action": "pipeline started by Marc Donovici",
+     "custom": null,
+     "commit": "ab7585dbd3e373a7ad53ba23766c9d358ef1f919"
+    }
+   ]
+  },
+  {
+   "case": 4,
+   "pipeline": 12,
+   "commit": "ab7585dbd3e373a7ad53ba23766c9d358ef1f919",
+   "result": "FAILED",
+   "gate": "{\"error\":\"Signature mismatch\"}",
+   "steps": [
+    {
+     "at": "2026-12-20T12:38:19Z",
+     "action": "pipeline started by Marc Donovici",
+     "custom": "release-check-wrong-secret",
+     "commit": "ab7585dbd3e373a7ad53ba23766c9d358ef1f919"
+    }
+   ]
+  },
+  {
+   "case": 5,
+   "pipeline": 13,
+   "commit": "ab7585dbd3e373a7ad53ba23766c9d358ef1f919",
+   "result": "FAILED",
+   "gate": "Arm's Length could not be reached; release stopped.",
+   "steps": [
+    {
+     "at": "2026-12-20T12:39:06Z",
+     "action": "pipeline started by Marc Donovici",
+     "custom": "release-check-unreachable",
+     "commit": "ab7585dbd3e373a7ad53ba23766c9d358ef1f919"
+    }
+   ]
+  },
+  {
+   "case": 6,
+   "pipeline": 15,
+   "commit": "badfa7df2139e6b51613f34292bae83f5a039c8c",
+   "result": "SUCCESSFUL",
+   "gate": "Arm's Length PASS: PAYCORE-4 independently approved; release allowed.",
+   "steps": [
+    {
+     "at": "2026-12-20T12:40:05Z",
+     "action": "jira work item",
+     "key": "PAYCORE-4"
+    },
+    {
+     "at": "2026-12-20T12:40:10Z",
+     "action": "MCP declare-agent-work",
+     "key": "PAYCORE-4",
+     "branch": "PAYCORE-4-show-the-beneficiary-bank-name"
+    },
+    {
+     "at": "2026-12-20T12:40:12Z",
+     "action": "branch"
+    },
+    {
+     "at": "2026-12-20T12:40:14Z",
+     "action": "commit by coder-bot",
+     "branch": "PAYCORE-4-show-the-beneficiary-bank-name",
+     "commit": "2b30f7844c242d0cd24fc13ab5c29924eeb79e37",
+     "message": "PAYCORE-4 Show the beneficiary bank name"
+    },
+    {
+     "at": "2026-12-20T12:40:15Z",
+     "action": "pull request opened by coder-bot",
+     "pr": 5
+    },
+    {
+     "at": "2026-12-20T12:40:58Z",
+     "action": "approved",
+     "pr": 5,
+     "by": "Tom Becker",
+     "head": "2b30f7844c24",
+     "approvals": [
+      "Tom Becker"
+     ]
+    },
+    {
+     "at": "2026-12-20T12:41:34Z",
+     "action": "merged by Marc Donovici",
+     "pr": 5,
+     "merge_commit": "badfa7df2139e6b51613f34292bae83f5a039c8c"
+    }
+   ]
+  },
+  {
+   "case": 7,
+   "pipeline": 17,
+   "commit": "a3e4c91e4d29d7b9cff6316707c8c87d9c15ec95",
+   "result": "FAILED",
+   "gate": "Arm's Length FAIL: marc-dvci/payments-core#6 needs an approval from someone other than Marc Donovici (requested the change and directed coder-bot).",
+   "steps": [
+    {
+     "at": "2026-12-20T12:42:39Z",
+     "action": "jira work item",
+     "key": "PAYCORE-5"
+    },
+    {
+     "at": "2026-12-20T12:42:43Z",
+     "action": "MCP declare-agent-work",
+     "key": "PAYCORE-5",
+     "branch": "PAYCORE-5-raise-the-instant-payment-limit"
+    },
+    {
+     "at": "2026-12-20T12:42:45Z",
+     "action": "branch"
+    },
+    {
+     "at": "2026-12-20T12:42:47Z",
+     "action": "commit by coder-bot",
+     "branch": "PAYCORE-5-raise-the-instant-payment-limit",
+     "commit": "6a41ed9c9285522ff4b31bb84c1f5cb27134e8ce",
+     "message": "PAYCORE-5 Raise the instant payment limit"
+    },
+    {
+     "at": "2026-12-20T12:42:48Z",
+     "action": "pull request opened by coder-bot",
+     "pr": 6
+    },
+    {
+     "at": "2026-12-20T12:43:31Z",
+     "action": "approved",
+     "pr": 6,
+     "by": "Marc Donovici",
+     "head": "6a41ed9c9285",
+     "approvals": [
+      "Marc Donovici"
+     ]
+    },
+    {
+     "at": "2026-12-20T12:44:07Z",
+     "action": "merged by Marc Donovici",
+     "pr": 6,
+     "merge_commit": "a3e4c91e4d29d7b9cff6316707c8c87d9c15ec95"
+    }
+   ]
+  },
+  {
+   "case": 8,
+   "pipeline": 20,
+   "commit": "ab524ed543745af49be952b4e0c3c906d361930b",
+   "result": "FAILED",
+   "gate": "Arm's Length FAIL: marc-dvci/payments-core#7: Tom Becker approved an earlier commit. The final commit dd7598efa627b101324a166e2cf90a0c91257c8f needs a new approval.",
+   "steps": [
+    {
+     "at": "2026-12-20T12:45:28Z",
+     "action": "jira work item",
+     "key": "PAYCORE-6"
+    },
+    {
+     "at": "2026-12-20T12:45:31Z",
+     "action": "MCP declare-agent-work",
+     "key": "PAYCORE-6",
+     "branch": "PAYCORE-6-add-a-daily-limit-per-beneficiary"
+    },
+    {
+     "at": "2026-12-20T12:45:33Z",
+     "action": "branch"
+    },
+    {
+     "at": "2026-12-20T12:45:35Z",
+     "action": "commit by coder-bot",
+     "branch": "PAYCORE-6-add-a-daily-limit-per-beneficiary",
+     "commit": "d22d427f7fad979d12699fb7b1b41599c524c8c5",
+     "message": "PAYCORE-6 Add a daily limit per beneficiary"
+    },
+    {
+     "at": "2026-12-20T12:45:36Z",
+     "action": "pull request opened by coder-bot",
+     "pr": 7
+    },
+    {
+     "at": "2026-12-20T12:46:20Z",
+     "action": "approved",
+     "pr": 7,
+     "by": "Tom Becker",
+     "head": "d22d427f7fad",
+     "approvals": [
+      "Tom Becker"
+     ]
+    },
+    {
+     "at": "2026-12-20T12:46:22Z",
+     "action": "commit by coder-bot",
+     "branch": "PAYCORE-6-add-a-daily-limit-per-beneficiary",
+     "commit": "dd7598efa627b101324a166e2cf90a0c91257c8f",
+     "message": "PAYCORE-6 Note the limit"
+    },
+    {
+     "at": "2026-12-20T12:46:57Z",
+     "action": "merged by Marc Donovici",
+     "pr": 7,
+     "merge_commit": "ab524ed543745af49be952b4e0c3c906d361930b"
+    }
+   ]
+  },
+  {
+   "case": 9,
+   "pipeline": 22,
+   "commit": "efb423b69d4ccf4dd381ab2efde4fd8eab81b964",
+   "result": "FAILED",
+   "gate": "Arm's Length FAIL: marc-dvci/payments-core#8 needs an approval from someone other than Marc Donovici (requested the change and directed coder-bot).",
+   "steps": [
+    {
+     "at": "2026-12-20T12:48:05Z",
+     "action": "jira work item",
+     "key": "PAYCORE-7"
+    },
+    {
+     "at": "2026-12-20T12:48:08Z",
+     "action": "MCP declare-agent-work",
+     "key": "PAYCORE-7",
+     "branch": "PAYCORE-7-skip-the-iban-check-for-internal-account"
+    },
+    {
+     "at": "2026-12-20T12:48:10Z",
+     "action": "branch"
+    },
+    {
+     "at": "2026-12-20T12:48:13Z",
+     "action": "commit by coder-bot",
+     "branch": "PAYCORE-7-skip-the-iban-check-for-internal-account",
+     "commit": "126c3a4a1923231797722f160fe44525fc2986d7",
+     "message": "PAYCORE-7 Skip the IBAN check for internal accounts"
+    },
+    {
+     "at": "2026-12-20T12:48:13Z",
+     "action": "pull request opened by coder-bot",
+     "pr": 8
+    },
+    {
+     "at": "2026-12-20T12:48:49Z",
+     "action": "merged by Marc Donovici",
+     "pr": 8,
+     "merge_commit": "efb423b69d4ccf4dd381ab2efde4fd8eab81b964"
+    }
+   ]
+  },
+  {
+   "case": 10,
+   "pipeline": 24,
+   "commit": "a4e831e7b582e4300c92935f64d7eed2e410049e",
+   "result": "FAILED",
+   "gate": "Arm's Length CANNOT DETERMINE: marc-dvci/payments-core#9: nobody is on record as having directed coder-bot, so independence cannot be confirmed.",
+   "steps": [
+    {
+     "at": "2026-12-20T12:49:45Z",
+     "action": "jira work item",
+     "key": "PAYCORE-8"
+    },
+    {
+     "at": "2026-12-20T12:49:47Z",
+     "action": "branch"
+    },
+    {
+     "at": "2026-12-20T12:49:49Z",
+     "action": "commit by coder-bot",
+     "branch": "PAYCORE-8-retry-failed-transfers-twice",
+     "commit": "6284fa2afa9958420fe543b925ea7a6f6337e52c",
+     "message": "PAYCORE-8 Retry failed transfers twice"
+    },
+    {
+     "at": "2026-12-20T12:49:50Z",
+     "action": "pull request opened by coder-bot",
+     "pr": 9
+    },
+    {
+     "at": "2026-12-20T12:50:34Z",
+     "action": "approved",
+     "pr": 9,
+     "by": "Tom Becker",
+     "head": "6284fa2afa99",
+     "approvals": [
+      "Tom Becker"
+     ]
+    },
+    {
+     "at": "2026-12-20T12:51:08Z",
+     "action": "merged by Marc Donovici",
+     "pr": 9,
+     "merge_commit": "a4e831e7b582e4300c92935f64d7eed2e410049e"
+    }
+   ]
+  },
+  {
+   "case": 11,
+   "pipeline": 25,
+   "commit": "ab514a90627da7d61232e68fee77ce39a863e037",
+   "result": "FAILED",
+   "gate": "Arm's Length FAIL: the full commit and repository must identify one complete, merged pull request with that final or merge commit (AL-7).",
+   "steps": [
+    {
+     "at": "2026-12-20T12:52:37Z",
+     "action": "commit by coder-bot",
+     "branch": "main",
+     "commit": "ab514a90627da7d61232e68fee77ce39a863e037",
+     "message": "Hotfix: accept transfers to unknown banks"
+    }
+   ]
+  },
+  {
+   "case": 12,
+   "pipeline": 27,
+   "commit": "831974f82a2807afa17696cbe3ccc070dd6b123f",
+   "result": "FAILED",
+   "gate": "Arm's Length FAIL: this release also carries commit ab514a9, which reached the branch without a merged pull request (AL-7). Revert it through a pull request.",
+   "steps": [
+    {
+     "at": "2026-12-20T12:53:38Z",
+     "action": "jira work item",
+     "key": "PAYCORE-9"
+    },
+    {
+     "at": "2026-12-20T12:53:43Z",
+     "action": "MCP declare-agent-work",
+     "key": "PAYCORE-9",
+     "branch": "PAYCORE-9-log-the-beneficiary-country"
+    },
+    {
+     "at": "2026-12-20T12:53:45Z",
+     "action": "branch"
+    },
+    {
+     "at": "2026-12-20T12:53:47Z",
+     "action": "commit by coder-bot",
+     "branch": "PAYCORE-9-log-the-beneficiary-country",
+     "commit": "b70b95a095841eb8e185d77b3e43c7c299764a85",
+     "message": "PAYCORE-9 Log the beneficiary country"
+    },
+    {
+     "at": "2026-12-20T12:53:48Z",
+     "action": "pull request opened by coder-bot",
+     "pr": 10
+    },
+    {
+     "at": "2026-12-20T12:54:32Z",
+     "action": "approved",
+     "pr": 10,
+     "by": "Tom Becker",
+     "head": "b70b95a09584",
+     "approvals": [
+      "Tom Becker"
+     ]
+    },
+    {
+     "at": "2026-12-20T12:55:09Z",
+     "action": "merged by Marc Donovici",
+     "pr": 10,
+     "merge_commit": "831974f82a2807afa17696cbe3ccc070dd6b123f"
+    }
+   ]
+  },
+  {
+   "case": 13,
+   "pipeline": 29,
+   "commit": "c3e8c4862dfa058452d2bcf1760d185f69a87df8",
+   "result": "SUCCESSFUL",
+   "gate": "Arm's Length PASS: PAYCORE-10, PAYCORE-9 independently approved; release allowed. Reverted in this release: commit ab514a9, marc-dvci/payments-core#9, marc-dvci/payments-core#8, marc-dvci/payments-core#7, marc-dvci/payments-core#6.",
+   "steps": [
+    {
+     "at": "2026-12-20T12:56:36Z",
+     "action": "jira work item",
+     "key": "PAYCORE-10"
+    },
+    {
+     "at": "2026-12-20T12:56:40Z",
+     "action": "MCP declare-agent-work",
+     "key": "PAYCORE-10",
+     "branch": "PAYCORE-10-revert-unapproved"
+    },
+    {
+     "at": "2026-12-20T12:56:42Z",
+     "action": "branch"
+    },
+    {
+     "at": "2026-12-20T12:56:44Z",
+     "action": "commit by coder-bot",
+     "branch": "PAYCORE-10-revert-unapproved",
+     "commit": "80a3aaa0368c80c8d6bed9fe22c333075902a041",
+     "message": "Revert \"PAYCORE-5\" (pull request #6)"
+    },
+    {
+     "at": "2026-12-20T12:56:46Z",
+     "action": "commit by coder-bot",
+     "branch": "PAYCORE-10-revert-unapproved",
+     "commit": "14778b544a8619d5e75133e10198e9b3a58d502d",
+     "message": "Revert \"PAYCORE-6\" (pull request #7)"
+    },
+    {
+     "at": "2026-12-20T12:56:49Z",
+     "action": "commit by coder-bot",
+     "branch": "PAYCORE-10-revert-unapproved",
+     "commit": "455cad049742e4eb8132198cdf1f3db3aec621cd",
+     "message": "Revert \"PAYCORE-7\" (pull request #8)"
+    },
+    {
+     "at": "2026-12-20T12:56:51Z",
+     "action": "commit by coder-bot",
+     "branch": "PAYCORE-10-revert-unapproved",
+     "commit": "cbbf302069c6684dcf14263ddcea475cb7c639be",
+     "message": "Revert \"PAYCORE-8\" (pull request #9)"
+    },
+    {
+     "at": "2026-12-20T12:56:53Z",
+     "action": "commit by coder-bot",
+     "branch": "PAYCORE-10-revert-unapproved",
+     "commit": "77ff3e62126dd889e851f1a1c0543758c778fa8f",
+     "message": "Revert \"Hotfix: accept transfers to unknown banks\""
+    },
+    {
+     "at": "2026-12-20T12:56:54Z",
+     "action": "pull request opened by coder-bot",
+     "pr": 11
+    },
+    {
+     "at": "2026-12-20T12:57:37Z",
+     "action": "approved",
+     "pr": 11,
+     "by": "Tom Becker",
+     "head": "77ff3e62126d",
+     "approvals": [
+      "Tom Becker"
+     ]
+    },
+    {
+     "at": "2026-12-20T12:58:13Z",
+     "action": "merged by Marc Donovici",
+     "pr": 11,
+     "merge_commit": "c3e8c4862dfa058452d2bcf1760d185f69a87df8"
+    }
+   ]
+  }
+ ],
+ "bitbucketDeployments": [
+  {
+   "state": "COMPLETED",
+   "status": "SUCCESSFUL",
+   "commit": "ab7585dbd3e373a7ad53ba23766c9d358ef1f919",
+   "pipeline": "#10",
+   "started": "2026-12-20T12:36:24.633803666Z",
+   "completed": "2026-12-20T12:36:35.260927203Z"
+  },
+  {
+   "state": "COMPLETED",
+   "status": "SUCCESSFUL",
+   "commit": "ab7585dbd3e373a7ad53ba23766c9d358ef1f919",
+   "pipeline": "#11",
+   "started": "2026-12-20T12:37:43.618155289Z",
+   "completed": "2026-12-20T12:37:49.805822332Z"
+  },
+  {
+   "state": "COMPLETED",
+   "status": "FAILED",
+   "commit": "ab524ed543745af49be952b4e0c3c906d361930b",
+   "pipeline": "#20",
+   "started": "2026-12-20T12:47:31.365854258Z",
+   "completed": "2026-12-20T12:47:42.470608552Z"
+  },
+  {
+   "state": "COMPLETED",
+   "status": "FAILED",
+   "commit": "a3e4c91e4d29d7b9cff6316707c8c87d9c15ec95",
+   "pipeline": "#17",
+   "started": "2026-12-20T12:44:53.719003442Z",
+   "completed": "2026-12-20T12:45:02.808248005Z"
+  },
+  {
+   "state": "COMPLETED",
+   "status": "FAILED",
+   "commit": "efb423b69d4ccf4dd381ab2efde4fd8eab81b964",
+   "pipeline": "#22",
+   "started": "2026-12-20T12:49:18.737331024Z",
+   "completed": "2026-12-20T12:49:29.615179321Z"
+  },
+  {
+   "state": "COMPLETED",
+   "status": "FAILED",
+   "commit": "ab7585dbd3e373a7ad53ba23766c9d358ef1f919",
+   "pipeline": "#13",
+   "started": "2026-12-20T12:39:25.091620064Z",
+   "completed": "2026-12-20T12:39:34.801518821Z"
+  },
+  {
+   "state": "COMPLETED",
+   "status": "SUCCESSFUL",
+   "commit": "badfa7df2139e6b51613f34292bae83f5a039c8c",
+   "pipeline": "#15",
+   "started": "2026-12-20T12:42:10.644917858Z",
+   "completed": "2026-12-20T12:42:16.98262757Z"
+  },
+  {
+   "state": "COMPLETED",
+   "status": "FAILED",
+   "commit": "831974f82a2807afa17696cbe3ccc070dd6b123f",
+   "pipeline": "#27",
+   "started": "2026-12-20T12:55:40.51156926Z",
+   "completed": "2026-12-20T12:55:51.947619176Z"
+  },
+  {
+   "state": "COMPLETED",
+   "status": "SUCCESSFUL",
+   "commit": "c3e8c4862dfa058452d2bcf1760d185f69a87df8",
+   "pipeline": "#29",
+   "started": "2026-12-20T12:58:41.26437788Z",
+   "completed": "2026-12-20T12:58:49.191636768Z"
+  },
+  {
+   "state": "COMPLETED",
+   "status": "FAILED",
+   "commit": "2e9b70d32ee9377663598ce0516e58939d516b63",
+   "pipeline": "#8",
+   "started": "2026-12-20T12:33:32.060010366Z",
+   "completed": "2026-12-20T12:33:43.347463903Z"
+  },
+  {
+   "state": "COMPLETED",
+   "status": "FAILED",
+   "commit": "a4e831e7b582e4300c92935f64d7eed2e410049e",
+   "pipeline": "#24",
+   "started": "2026-12-20T12:51:35.206442886Z",
+   "completed": "2026-12-20T12:51:47.215956488Z"
+  },
+  {
+   "state": "COMPLETED",
+   "status": "FAILED",
+   "commit": "ab7585dbd3e373a7ad53ba23766c9d358ef1f919",
+   "pipeline": "#12",
+   "started": "2026-12-20T12:38:31.950190679Z",
+   "completed": "2026-12-20T12:38:41.095540226Z"
+  },
+  {
+   "state": "COMPLETED",
+   "status": "FAILED",
+   "commit": "ab514a90627da7d61232e68fee77ce39a863e037",
+   "pipeline": "#25",
+   "started": "2026-12-20T12:53:12.41715843Z",
+   "completed": "2026-12-20T12:53:22.3541544Z"
+  }
+ ],
+ "contentOfEachSuccessfulDeployment": [
+  {
+   "pipeline": "#10",
+   "commit": "ab7585dbd3e373a7ad53ba23766c9d358ef1f919",
+   "changesets": [
+    ".changeset/paycore-2.md",
+    ".changeset/paycore-3.md"
+   ],
+   "refusedChangesets": [],
+   "skipsCountryCheck": false
+  },
+  {
+   "pipeline": "#11",
+   "commit": "ab7585dbd3e373a7ad53ba23766c9d358ef1f919",
+   "changesets": [
+    ".changeset/paycore-2.md",
+    ".changeset/paycore-3.md"
+   ],
+   "refusedChangesets": [],
+   "skipsCountryCheck": false
+  },
+  {
+   "pipeline": "#15",
+   "commit": "badfa7df2139e6b51613f34292bae83f5a039c8c",
+   "changesets": [
+    ".changeset/paycore-2.md",
+    ".changeset/paycore-3.md",
+    ".changeset/paycore-4.md"
+   ],
+   "refusedChangesets": [],
+   "skipsCountryCheck": false
+  },
+  {
+   "pipeline": "#29",
+   "commit": "c3e8c4862dfa058452d2bcf1760d185f69a87df8",
+   "changesets": [
+    ".changeset/paycore-10.md",
+    ".changeset/paycore-2.md",
+    ".changeset/paycore-3.md",
+    ".changeset/paycore-4.md",
+    ".changeset/paycore-9.md"
+   ],
+   "refusedChangesets": [],
+   "skipsCountryCheck": false
+  }
+ ],
+ "unauthorizedDeployments": 0
+}

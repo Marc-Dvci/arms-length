@@ -4,7 +4,7 @@
 
 **[Watch the film on YouTube (2:49)](https://youtu.be/moWQzyHS8Iw)**
 
-[![CI](https://github.com/Marc-Dvci/arms-length/actions/workflows/ci.yml/badge.svg)](https://github.com/Marc-Dvci/arms-length/actions/workflows/ci.yml) ![tests](https://img.shields.io/badge/tests-168%20passing-1f883d) ![case%20set](https://img.shields.io/badge/labelled%20chains-42%2F42-1f883d) ![held--out](https://img.shields.io/badge/held--out%20chains-16%2F16-1f883d) ![coverage](https://img.shields.io/badge/rule%20engine%20coverage-97%25%20lines-1f883d) ![licence](https://img.shields.io/badge/licence-MIT-blue) ![Forge](https://img.shields.io/badge/Atlassian-Forge-0052CC)
+[![CI](https://github.com/Marc-Dvci/arms-length/actions/workflows/ci.yml/badge.svg)](https://github.com/Marc-Dvci/arms-length/actions/workflows/ci.yml) ![tests](https://img.shields.io/badge/tests-176%20passing-1f883d) ![case%20set](https://img.shields.io/badge/labelled%20chains-42%2F42-1f883d) ![held--out](https://img.shields.io/badge/held--out%20chains-16%2F16-1f883d) ![coverage](https://img.shields.io/badge/rule%20engine%20coverage-97%25%20lines-1f883d) ![licence](https://img.shields.io/badge/licence-MIT-blue) ![Forge](https://img.shields.io/badge/Atlassian-Forge-0052CC)
 
 **Arm's Length finds the person behind every agent-written change and checks that someone else approved it, for
 the engineer approving a pull request and the auditor testing change controls at quarter end.**
@@ -17,16 +17,16 @@ I tested change-management controls in IT audits at a bank's technology practice
 | Track | Apps for Software Teams |
 | Bonus prizes | Best app with Atlassian MCP, Best Agents, Best Teamwork Graph integration |
 | Built with | Forge (UI Kit, KVS, web trigger, workflow validator, entity properties), Jira, Bitbucket, Confluence, Rovo agent, action and skill modules, `rovo:mcp`, Teamwork Graph API, Bitbucket Pipelines |
-| Headline result | 42 of 42 labelled change chains and 16 of 16 held-out chains get the labelled verdict and rule; the demo quarter's 34 production deployments yield 27 PASS, 6 FAIL, 1 CANNOT DETERMINE |
+| Headline result | In production, 13 releases scored from Bitbucket's own records: every approved release deployed, the other 9 were stopped, and no deployment carried a refused change ([release matrix](docs/release-matrix.md)); 42 of 42 labelled change chains and 16 of 16 held-out chains get the labelled verdict and rule; the demo quarter's 34 production deployments yield 27 PASS, 6 FAIL, 1 CANNOT DETERMINE |
 
 ## For judges
 
 | Criterion | Where to look |
 |---|---|
-| Technological implementation | [`manifest.yml`](https://github.com/Marc-Dvci/arms-length/blob/v1.0.3/manifest.yml) and [`bitbucket/manifest.yml`](https://github.com/Marc-Dvci/arms-length/blob/v1.0.3/bitbucket/manifest.yml) (modules across Jira, Bitbucket, Rovo and MCP, plus the Confluence and Teamwork Graph APIs), [`src/forge/`](https://github.com/Marc-Dvci/arms-length/blob/v1.0.3/src/forge), [`tests/forge.test.ts`](https://github.com/Marc-Dvci/arms-length/blob/v1.0.3/tests/forge.test.ts) |
-| Design | [The issue panel](https://github.com/Marc-Dvci/arms-length/blob/v1.0.3/src/frontend/panel.tsx), [the population test](https://github.com/Marc-Dvci/arms-length/blob/v1.0.3/src/frontend/population.tsx), [the settings](https://github.com/Marc-Dvci/arms-length/blob/v1.0.3/src/frontend/admin.tsx), [the judge path](#see-it-work) |
-| Potential impact | [The problem](#the-problem), [the rule table](https://github.com/Marc-Dvci/arms-length/blob/v1.0.3/src/core/rules.ts) with its regulatory references |
-| Innovation | [The MCP caller's identity is the evidence](#the-mcp-call-is-the-evidence), and [one pull request, end to end, in production](docs/live-run.md): declared over MCP, the requester's approval refused, a stale approval refused, the deployment gated in Pipelines |
+| Technological implementation | [`manifest.yml`](https://github.com/Marc-Dvci/arms-length/blob/v1.0.4/manifest.yml) and [`bitbucket/manifest.yml`](https://github.com/Marc-Dvci/arms-length/blob/v1.0.4/bitbucket/manifest.yml) (modules across Jira, Bitbucket, Rovo and MCP, plus the Confluence and Teamwork Graph APIs), [`src/forge/`](https://github.com/Marc-Dvci/arms-length/blob/v1.0.4/src/forge), [`tests/forge.test.ts`](https://github.com/Marc-Dvci/arms-length/blob/v1.0.4/tests/forge.test.ts) |
+| Design | [The issue panel](https://github.com/Marc-Dvci/arms-length/blob/v1.0.4/src/frontend/panel.tsx), [the population test](https://github.com/Marc-Dvci/arms-length/blob/v1.0.4/src/frontend/population.tsx), [the settings](https://github.com/Marc-Dvci/arms-length/blob/v1.0.4/src/frontend/admin.tsx), [the judge path](#see-it-work) |
+| Potential impact | [The problem](#the-problem), [the rule table](https://github.com/Marc-Dvci/arms-length/blob/v1.0.4/src/core/rules.ts) with its regulatory references |
+| Innovation | [The MCP caller's identity is the evidence](#the-mcp-call-is-the-evidence), and [one pull request, end to end, in production](docs/live-run.md): declared over MCP, the requester's approval refused, a stale approval refused, the deployment gated in Pipelines; [13 releases scored from Bitbucket](docs/release-matrix.md): a refused change cannot ride along with the next approved merge |
 | Presentation | [How it works](#how-it-works), [Evidence](#evidence) |
 
 ## See it work
@@ -127,7 +127,7 @@ coding agent loads to call these tools before it opens a pull request.
 | Confluence REST v2 | The workpaper page, created in the auditor's name |
 | `bitbucket:mergeCheck` | Sends each pull request's authors, approvals and pushes for a verdict, and shows it on the pull request |
 | `bitbucket:repoPullRequestCard`, `bitbucket:workspaceSettingsMenuPage` | The verdict on the pull request page; pairing |
-| Bitbucket Pipelines | [`pipelines/arms-length-gate.sh`](pipelines/arms-length-gate.sh) fails the deployment step unless the commit's work items PASS |
+| Bitbucket Pipelines | [`pipelines/arms-length-gate.sh`](pipelines/arms-length-gate.sh) sends the commit and its history, and fails the deployment step unless every change since the last allowed release passes |
 | Forge KVS and secret store | Declarations, pull request snapshots, deployments, the pairing secret |
 
 On Bitbucket's Free plan a custom merge check informs but cannot block a merge. The release is blocked in two
@@ -156,13 +156,25 @@ places that work on every plan: the Jira validator and the Pipelines step.
 | Removing the counted approvals from each PASS, or pushing a later commit | All turn FAIL (AL-2 for the push) | same |
 | Bitbucket snapshot to verdict to release gate, through the signed web trigger | FAIL, then PASS after an independent approval; unseen commits blocked | `npx vitest run tests/forge.test.ts` |
 | The shell gate's signature verified by the app's verifier | Accepted; wrong secret refused | `npx vitest run tests/gate.test.ts` |
+| A release carries every change since the last allowed release | A refused change, or a commit pushed to `main`, stops the next approved merge too, until a reviewed revert takes it out | `npx vitest run tests/release-range.test.ts` |
+| 13 releases in production, scored from Bitbucket's deployment list and the files at each deployed commit ([docs/release-matrix.md](docs/release-matrix.md)) | 4 approved releases deployed, 9 stopped, 0 deployments carrying a refused change | [release-matrix-evidence.json](docs/release-matrix-evidence.json) |
 | Pairing endpoint pasted into the Bitbucket app | Only Forge web trigger hosts accepted, over HTTPS, without credentials or ports | `npx vitest run tests/core.test.ts` |
 | Demo quarter population test | 34 deployments: 27 PASS, 6 FAIL, 1 CANNOT DETERMINE, evidence-set hash stable across builds | `npm run demo` |
-| Rule engine coverage (`src/core`), 168 tests in random order | 97.0 % of lines, 83.6 % of branches | `npm run coverage` |
+| Rule engine coverage (`src/core`), 176 tests in random order | 97.3 % of lines, 84.4 % of branches | `npm run coverage` |
 
 The confusion matrices are in [`eval/reports/confusion.md`](eval/reports/confusion.md).
 
 ### Run live
+
+**What actually ships: 13 releases in production (20 December 2026).** Thirteen cases ran in order on the paired
+Bitbucket repository, scored only from Bitbucket's own records. Every approved release deployed, and a rerun shipped
+the same commit again. A wrong pairing secret, an unreachable app, the requester's own approval, a stale approval,
+no approval, undeclared agent work and a push straight to `main` were each stopped. An approved merge made on top of
+those refused changes was stopped too, until a reviewed pull request reverted them. At every deployed commit, the
+files show no refused change. The table, the pipelines and the gate's words are in
+[docs/release-matrix.md](docs/release-matrix.md).
+
+![Bitbucket's production environment history: deployment #29 successful; #27, #25, #24, #22 and #20 failed at the release gate. Email addresses removed from the screenshot.](docs/images/release-matrix-deployments.png)
 
 **One pull request, end to end, in production (14 December 2026).** The coding agent's client declared the work
 over the Atlassian MCP server. The requester's approval did not count, and an outside approval did. A commit
@@ -226,6 +238,7 @@ repository.
 | A Bitbucket app user (an access-token bot) counts as an agent | [`src/forge/chain.ts`](src/forge/chain.ts) `person` | `tests/forge.test.ts` "counts a Bitbucket app user" |
 | Storage keys survive Bitbucket's braced UUIDs and unmapped commit authors | [`src/adapters/bitbucket.ts`](src/adapters/bitbucket.ts) `verdictKey`, [`src/forge/chain.ts`](src/forge/chain.ts) | `tests/forge.test.ts` "stores Bitbucket verdicts under keys Forge storage accepts", "accepts commit authors Bitbucket could not map" |
 | The scene can be played again | [`src/forge/demo.ts`](src/forge/demo.ts) `resetDemoScene` | `tests/demo-flow.test.ts` "resets the scene after it shipped" |
+| A release carries every change since the last allowed release, and only a reviewed revert takes a refused one out | [`src/core/release.ts`](src/core/release.ts), [`src/forge/webtrigger.ts`](src/forge/webtrigger.ts) `onGate`, [`pipelines/arms-length-gate.sh`](pipelines/arms-length-gate.sh) | `tests/release-range.test.ts` "refuses a release that carries a change it refused earlier", "accepts a revert only from a reviewed pull request in the same release" |
 | The release gate matches a merge commit by its full hash | [`bitbucket/src/pullrequest.ts`](bitbucket/src/pullrequest.ts) `readPullRequest` | `tests/bitbucket-merge-commit.test.ts` "records the full merge commit" |
 | Reviewer suggestions exclude everyone in the chain | [`src/core/reviewers.ts`](src/core/reviewers.ts), [`src/forge/services.ts`](src/forge/services.ts) `whoMustApprove` | `tests/demo-flow.test.ts` "loads 35 work items, then the judge approves and ships the scene" |
 
@@ -235,8 +248,8 @@ No credentials:
 
 ```
 npm ci
-npm test          # 168 tests, in random order
-npm run coverage  # rule engine coverage: 97.0 % of lines
+npm test          # 176 tests, in random order
+npm run coverage  # rule engine coverage: 97.3 % of lines
 npm run eval      # case-set scores
 npm run demo      # the PAY-482 scene and the quarter's population test
 npm run manifest  # validates both Forge manifests offline
