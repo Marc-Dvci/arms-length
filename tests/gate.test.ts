@@ -1,7 +1,8 @@
 import { spawnSync, spawn } from 'node:child_process';
 import { createServer, type Server } from 'node:http';
 import { join } from 'node:path';
-import { existsSync } from 'node:fs';
+import { existsSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { SIGNATURE_HEADER, verify } from '../src/core/signature';
 
@@ -18,7 +19,7 @@ const tools = [shell, 'curl', 'openssl'].every((t) => spawnSync(t, ['--version']
 
 let server: Server;
 let url = '';
-const seen: { body: Record<string, string>; verified: boolean }[] = [];
+const seen: { body: Record<string, unknown>; verified: boolean }[] = [];
 
 beforeAll(async () => {
   server = createServer((req, res) => {
@@ -28,7 +29,7 @@ beforeAll(async () => {
       const check = verify(SECRET, raw, req.headers[SIGNATURE_HEADER] as string | undefined);
       const body = JSON.parse(raw);
       seen.push({ body, verified: check.ok });
-      const allow = check.ok && body.commit.startsWith('good');
+      const allow = check.ok && /^(good|[0-9a-f]{40}$)/.test(body.commit);
       res.setHeader('Content-Type', 'application/json');
       res.end(
         JSON.stringify({
@@ -45,9 +46,10 @@ beforeAll(async () => {
 });
 afterAll(() => server.close());
 
-function run(commit: string, secret = SECRET): Promise<{ code: number | null; out: string }> {
+function run(commit: string, secret = SECRET, cwd = tmpdir()): Promise<{ code: number | null; out: string }> {
   return new Promise((resolve) => {
     const child = spawn(shell, [script, 'production'], {
+      cwd,
       env: {
         ...testEnv,
         ARMS_LENGTH_URL: url,
@@ -70,7 +72,16 @@ describe.skipIf(!tools)('Pipelines release gate script', () => {
     expect(r.code).toBe(0);
     expect(r.out).toContain('release allowed');
     expect(seen.at(-1)).toEqual({
-      body: { op: 'deploy-gate', repo: 'workspace/payments-core', commit: 'good1234', environment: 'production', build: '7', triggeredBy: '' },
+      body: {
+        op: 'deploy-gate',
+        repo: 'workspace/payments-core',
+        commit: 'good1234',
+        environment: 'production',
+        build: '7',
+        triggeredBy: '',
+        history: [],
+        reverts: [],
+      },
       verified: true,
     });
   });
@@ -85,5 +96,26 @@ describe.skipIf(!tools)('Pipelines release gate script', () => {
     const r = await run('good1234', 'd'.repeat(64));
     expect(r.code).toBe(1);
     expect(seen.at(-1)!.verified).toBe(false);
+  });
+
+  it('sends the commit history and the reverts it carries', async () => {
+    const git = (dir: string, ...args: string[]) =>
+      spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...args], { cwd: dir, env: testEnv, encoding: 'utf8' }).stdout.trim();
+    const dir = mkdtempSync(join(tmpdir(), 'al-gate-'));
+    git(dir, 'init', '-q', '-b', 'main');
+    writeFileSync(join(dir, 'f.txt'), 'one\n');
+    git(dir, 'add', 'f.txt');
+    git(dir, 'commit', '-qm', 'one');
+    writeFileSync(join(dir, 'f.txt'), 'two\n');
+    git(dir, 'commit', '-qam', 'two');
+    const two = git(dir, 'rev-parse', 'HEAD');
+    git(dir, 'revert', '--no-edit', 'HEAD');
+    const head = git(dir, 'rev-parse', 'HEAD');
+    const r = await run(head, SECRET, dir);
+    expect(r.code).toBe(0);
+    const body = seen.at(-1)!.body;
+    expect(body.history).toHaveLength(3);
+    expect((body.history as string[])[0]).toBe(`${head} ${two}`);
+    expect(body.reverts).toEqual([`${head} ${two}`]);
   });
 });

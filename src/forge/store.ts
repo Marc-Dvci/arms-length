@@ -12,6 +12,7 @@ export const K = {
   prsOf: (issue: string) => `prs:${issue}`,
   commit: (hash: string) => `commit:${hash}`,
   deployments: (issue: string) => `deploys:${issue}`,
+  release: (repo: string, environment: string) => `release:${sha256(JSON.stringify([repo.toLowerCase(), environment]))}`,
   reviews: (repo: string) => `reviews:${repo}`,
   demoChain: (issue: string) => `demo:${issue}`,
   demoIndex: 'demo-index',

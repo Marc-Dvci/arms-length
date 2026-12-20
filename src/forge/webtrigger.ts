@@ -2,6 +2,7 @@ import type { WebTriggerRequest, WebTriggerResponse } from '@forge/api';
 import { gateMessage } from '../core/explain';
 import { canonicalJson, sha256 } from '../core/evidence';
 import { evaluate } from '../core/evaluate';
+import { isHash, parseHistory, parseReverts, releaseRange } from '../core/release';
 import { SIGNATURE_HEADER, verify } from '../core/signature';
 import type { PullRequest, Ref, VerdictValue } from '../core/types';
 import { assessIssue } from './chain';
@@ -38,6 +39,18 @@ export interface GateMessage {
   environment: string;
   build?: string;
   triggeredBy?: string;
+  /** `git rev-list --parents` lines of the commit, so the gate sees everything the release carries. */
+  history?: string[];
+  /** "<reverting commit> <reverted commit>" pairs read from "This reverts commit" lines. */
+  reverts?: string[];
+}
+
+interface ReleaseRecord {
+  commit: string;
+  at: string;
+  build?: string;
+  /** The latest commits the gate allowed in this environment: a rerun or a rollback to one of them ships nothing new. */
+  released: string[];
 }
 
 export async function storeSnapshot(msg: SnapshotMessage): Promise<StoredPullRequest> {
@@ -132,11 +145,43 @@ async function onSnapshot(msg: SnapshotMessage) {
   return { verdict: worst.verdict, message: worst.message, workItems: results };
 }
 
+/** The last release the gate allowed for this repository and environment. Releases from before 1.0.4 are read from the gate log. */
+async function lastRelease(repo: string, environment: string): Promise<ReleaseRecord | undefined> {
+  const stored = await readValue<ReleaseRecord>(K.release(repo, environment));
+  if (stored) return stored;
+  const rows = (await readValue<Record<string, unknown>[]>('gate-log')) ?? [];
+  const released = rows
+    .filter((r) => r.allow === true && typeof r.repo === 'string' && r.repo.toLowerCase() === repo && r.environment === environment)
+    .map((r) => String(r.commit).toLowerCase())
+    .filter(isHash);
+  return released.length ? { commit: released.at(-1)!, at: '', released } : undefined;
+}
+
+type Outcome = { key: string; verdict: VerdictValue; rule?: string | null; message: string };
+
+/** The verdict of one merged pull request that a release carries, from each of its work items. */
+async function carriedVerdict(p: StoredPullRequest): Promise<Outcome[]> {
+  if (!p.workItems.length)
+    return [{ key: p.id, verdict: 'CANNOT_DETERMINE', message: `Arm's Length CANNOT DETERMINE: ${p.id} names no Jira work item.` }];
+  const out: Outcome[] = [];
+  for (const key of p.workItems) {
+    try {
+      const a = await assessIssue(key, { writeProperty: false });
+      const pr = a.verdict.pullRequests.find((x) => x.pr === p.id);
+      out.push({ key, verdict: pr?.verdict ?? 'CANNOT_DETERMINE', rule: pr?.rule, message: gateMessage(a.chain, a.verdict, p.id) });
+    } catch {
+      out.push({ key, verdict: 'CANNOT_DETERMINE', message: `Arm's Length CANNOT DETERMINE: ${key} could not be read.` });
+    }
+  }
+  return out;
+}
+
 async function onGate(msg: GateMessage) {
   const config = await getConfig();
   const at = new Date().toISOString();
+  const { history: _history, reverts: _reverts, ...logged } = msg;
   const log = (entry: Record<string, unknown>) =>
-    updateValue<Record<string, unknown>[]>('gate-log', (rows = []) => [...rows, { at, ...msg, ...entry }].slice(-50));
+    updateValue<Record<string, unknown>[]>('gate-log', (rows = []) => [...rows, { at, ...logged, ...entry }].slice(-50));
   const repo = typeof msg.repo === 'string' ? msg.repo.toLowerCase() : '';
   const ids = fullRepository(repo) && fullHash(msg.commit) ? ((await readValue<string[]>(commitKey(repo, msg.commit))) ?? []) : [];
   const candidates = await Promise.all(ids.map((id) => readValue<StoredPullRequest>(K.pr(id))));
@@ -155,32 +200,127 @@ async function onGate(msg: GateMessage) {
     return { allow: false, verdict: 'FAIL', message, workItems: [] };
   }
   const source = pr[0];
+  const head = msg.commit.toLowerCase();
   const production = config.policy.productionEnvironments.includes(msg.environment);
-  const results = [];
+  const deploymentId = `${repo}-${msg.build ?? at}`;
+  const results: Outcome[] = [];
   for (const key of source.workItems) {
     const a = await assessIssue(key, { writeProperty: false });
-    const deployment = { id: `${repo}-${msg.build ?? at}`, env: msg.environment, at, commit: msg.commit, triggeredBy: msg.triggeredBy, pipeline: repo };
+    const deployment = { id: deploymentId, env: msg.environment, at, commit: msg.commit, triggeredBy: msg.triggeredBy, pipeline: repo };
     const projected = { ...a.chain, deployments: [...a.chain.deployments.filter((d) => d.id !== deployment.id), deployment] };
     const verdict = evaluate(projected, config.policy);
     results.push({ key, verdict: verdict.verdict, rule: verdict.rule, message: gateMessage(projected, verdict) });
   }
-  const allow = results.length > 0 && results.every((r) => r.verdict === 'PASS');
+
+  // Everything merged since the last allowed release ships with this commit, so each of those changes must pass too.
+  const previous = await lastRelease(repo, msg.environment);
+  const range = previous?.released.includes(head) ? { commits: [] } : releaseRange(head, previous?.commit, parseHistory(msg.history));
+  if ('missing' in range) {
+    const message = `Arm's Length CANNOT DETERMINE: the history the pipeline sent does not reach the last release allowed (${previous!.commit.slice(0, 7)}), so what this release carries is unknown; release stopped.`;
+    await log({ allow: false, message });
+    return { allow: false, verdict: 'CANNOT_DETERMINE', message, workItems: results };
+  }
+  const own = new Set([source.mergeCommit, ...source.commits.map((c) => c.hash)].filter(isHash));
+  const carried = new Map<string, StoredPullRequest>();
+  const orphans: string[] = [];
+  const lookups = await Promise.all(
+    range.commits
+      .filter((c) => !own.has(c))
+      .map(async (c) => {
+        const ids = (await readValue<string[]>(commitKey(repo, c))) ?? [];
+        const prs = await Promise.all(ids.map((id) => readValue<StoredPullRequest>(K.pr(id))));
+        return {
+          c,
+          found: prs.filter(
+            (p): p is StoredPullRequest =>
+              !!p &&
+              p.id !== source.id &&
+              p.repositoryFullName === repo &&
+              p.state === 'MERGED' &&
+              !!p.mergedAt &&
+              p.complete &&
+              (p.mergeCommit === c || p.commits.some((x) => x.hash === c)),
+          ),
+        };
+      }),
+  );
+  for (const { c, found } of lookups) {
+    if (!found.length) orphans.push(c);
+    for (const p of found) carried.set(p.id, p);
+  }
+  const verdicts = new Map<string, Outcome[]>(await Promise.all([...carried].map(async ([id, p]) => [id, await carriedVerdict(p)] as const)));
+  const passes = (id: string) => verdicts.get(id)!.every((o) => o.verdict === 'PASS');
+
+  // A reviewed revert in this release takes a refused change back out of it.
+  const reviewed = new Set(results.every((r) => r.verdict === 'PASS') ? own : []);
+  for (const [id, p] of carried) if (passes(id)) for (const h of [p.mergeCommit, ...p.commits.map((c) => c.hash)]) if (isHash(h)) reviewed.add(h);
+  const inRelease = new Set([...range.commits, ...own]);
+  const cleared = new Set<string>();
+  for (const [by, reverted] of parseReverts(msg.reverts)) {
+    if (!reviewed.has(by) || !inRelease.has(by)) continue;
+    cleared.add(reverted);
+    for (const p of carried.values()) if (p.mergeCommit === reverted) for (const c of p.commits) cleared.add(c.hash);
+  }
+  const prCleared = (p: StoredPullRequest) =>
+    (!!p.mergeCommit && cleared.has(p.mergeCommit)) || p.commits.filter((c) => inRelease.has(c.hash)).every((c) => cleared.has(c.hash));
+  const blocking: string[] = [];
+  const reverted: string[] = [];
+  for (const c of orphans) {
+    if (cleared.has(c)) reverted.push(`commit ${c.slice(0, 7)}`);
+    else blocking.push(`Arm's Length FAIL: this release also carries commit ${c.slice(0, 7)}, which reached the branch without a merged pull request (AL-7). Revert it through a pull request.`);
+  }
+  for (const [id, p] of carried) {
+    if (passes(id)) continue;
+    if (prCleared(p)) {
+      reverted.push(id);
+      continue;
+    }
+    const worst = verdicts.get(id)!.find((o) => o.verdict !== 'PASS')!;
+    const label = worst.verdict === 'CANNOT_DETERMINE' ? 'CANNOT DETERMINE' : worst.verdict;
+    const reason = worst.message.replace(/^Arm's Length [A-Z ]+: /, '');
+    blocking.push(`Arm's Length ${label}: this release also carries ${id} (${p.workItems.join(', ') || 'no work item'})${worst.rule ? `, refused under ${worst.rule}` : ''}. ${reason}`);
+  }
+  const shipped = [...carried.values()].filter((p) => passes(p.id));
+  const allow = results.length > 0 && results.every((r) => r.verdict === 'PASS') && blocking.length === 0;
   if (allow && production) {
     for (const key of source.workItems) {
       await appendUnique(
         K.deployments(key),
-        { id: `${repo}-${msg.build ?? at}`, env: msg.environment, at, commit: msg.commit, triggeredBy: msg.triggeredBy, pipeline: repo },
+        { id: deploymentId, env: msg.environment, at, commit: msg.commit, triggeredBy: msg.triggeredBy, pipeline: repo },
         (a, b) => a.id === b.id,
       );
       await assessIssue(key);
     }
+    for (const p of shipped)
+      for (const key of p.workItems) {
+        const commit = p.mergeCommit ?? p.commits.at(-1)?.hash;
+        if (!commit) continue;
+        await appendUnique(K.deployments(key), { id: deploymentId, env: msg.environment, at, commit, triggeredBy: msg.triggeredBy, pipeline: repo }, (a, b) => a.id === b.id);
+        await assessIssue(key);
+      }
   }
-  const blocking = results.find((r) => r.verdict !== 'PASS');
-  const message = allow
-    ? `Arm's Length PASS: ${results.map((r) => r.key).join(', ')} independently approved; release allowed.`
-    : (blocking?.message ?? "Arm's Length FAIL: no work item linked.");
+  if (allow)
+    await updateValue<ReleaseRecord>(K.release(repo, msg.environment), (prior) => ({
+      commit: head,
+      at,
+      ...(msg.build ? { build: msg.build } : {}),
+      released: [...(prior?.released ?? previous?.released ?? []).filter((c) => c !== head), head].slice(-50),
+    }));
+  const keys = [...new Set([...source.workItems, ...shipped.flatMap((p) => p.workItems)])];
+  const blocked = results.find((r) => r.verdict !== 'PASS');
+  const message = (
+    allow
+      ? `Arm's Length PASS: ${keys.join(', ')} independently approved; release allowed.${reverted.length ? ` Reverted in this release: ${reverted.join(', ')}.` : ''}`
+      : (blocked?.message ?? blocking[0] ?? "Arm's Length FAIL: no work item linked.")
+  ).slice(0, 480);
   await log({ allow, message });
-  return { allow, verdict: allow ? 'PASS' : (blocking?.verdict ?? 'FAIL'), message, workItems: results };
+  const carriedResults = [...verdicts.values()].flat();
+  return {
+    allow,
+    verdict: allow ? 'PASS' : (blocked?.verdict ?? (blocking[0]?.includes('CANNOT DETERMINE') ? 'CANNOT_DETERMINE' : 'FAIL')),
+    message,
+    workItems: [...results, ...carriedResults],
+  };
 }
 
 /** Signed endpoint for the Bitbucket app and the Pipelines release gate. */
